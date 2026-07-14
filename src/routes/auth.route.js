@@ -1,7 +1,7 @@
 import express from "express";
-import authController from "../controllers/auth.controller.js";
+import { authController } from "../controllers/index.js";
 
-import validate from "../middlewares/validate.middleware.js";
+import { validate } from "../middlewares/validate.middleware.js";
 import {
     loginSchema,
     registerSchema,

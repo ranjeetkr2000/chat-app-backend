@@ -1,16 +1,29 @@
 import { getAuthUser } from "../utils/auth.js";
+import userRepository from "../repositories/user.repository.js";
 import { UnauthorizedError } from "../utils/errors.js";
 
-const withAuth = (req, res, next) => {
-    const user = getAuthUser(req);
+const withAuth = async (req, res, next) => {
+    try {
+        const payload = getAuthUser(req);
 
-    if (!user) {
-        return next(new UnauthorizedError("Unauthorized"));
+        if (!payload) {
+            throw new UnauthorizedError("Authentication required");
+        }
+
+        const user = await userRepository.findById(payload.id);
+
+        if (!user) {
+            throw new UnauthorizedError("User not found");
+        }
+
+        req.user = user;
+
+        next();
+    } catch (err) {
+        next(err);
     }
-
-    req.user = user;
-
-    next();
 };
 
-export default withAuth;
+export {
+    withAuth as authenticate
+};

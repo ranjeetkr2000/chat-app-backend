@@ -2,7 +2,7 @@ import {
     generateVerificationToken,
 } from "../utils/auth.js";
 
-import verificationTokenRepository from "../repositories/verificationToken.repository.js";
+import { verificationTokenRepository } from "../repositories/index.js";
 
 import { sendVerificationEmail } from "../utils/mail.js";
 
@@ -27,6 +27,6 @@ const initiateVerification = async (user) => {
     );
 };
 
-export default {
+export {
     initiateVerification,
 };

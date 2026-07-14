@@ -1,117 +1,82 @@
 import prisma from "../config/prisma.js";
 
 const create = (data) => {
-
-    return prisma.verificationToken.create({
-        data,
-    });
-
+  return prisma.verificationToken.create({
+    data,
+  });
 };
 
 const findByToken = (token) => {
+  return prisma.verificationToken.findUnique({
+    where: {
+      token,
+    },
 
-    return prisma.verificationToken.findUnique({
-
-        where: {
-            token,
-        },
-
-        include: {
-            user: true,
-        },
-
-    });
-
+    include: {
+      user: true,
+    },
+  });
 };
 
 const findValidToken = (token) => {
+  return prisma.verificationToken.findFirst({
+    where: {
+      token,
 
-    return prisma.verificationToken.findFirst({
+      type: "EMAIL_VERIFICATION",
 
-        where: {
+      expiresAt: {
+        gt: new Date(),
+      },
+    },
 
-            token,
-
-            type: "EMAIL_VERIFICATION",
-
-            expiresAt: {
-                gt: new Date(),
-            },
-
-        },
-
-        include: {
-            user: true,
-        },
-
-    });
-
+    include: {
+      user: true,
+    },
+  });
 };
 
 const deleteById = (id) => {
-
-    return prisma.verificationToken.delete({
-
-        where: {
-            id,
-        },
-
-    });
-
+  return prisma.verificationToken.delete({
+    where: {
+      id,
+    },
+  });
 };
 
 const deleteByUserId = (userId) => {
-
-    return prisma.verificationToken.deleteMany({
-
-        where: {
-            userId,
-        },
-
-    });
-
+  return prisma.verificationToken.deleteMany({
+    where: {
+      userId,
+    },
+  });
 };
 
 const verifyUser = (verification) => {
+  return prisma.$transaction([
+    prisma.user.update({
+      where: {
+        id: verification.userId,
+      },
 
-    return prisma.$transaction([
+      data: {
+        emailVerified: true,
+      },
+    }),
 
-        prisma.user.update({
-
-            where: {
-                id: verification.userId,
-            },
-
-            data: {
-                emailVerified: true,
-            },
-
-        }),
-
-        prisma.verificationToken.delete({
-
-            where: {
-                id: verification.id,
-            },
-
-        }),
-
-    ]);
-
+    prisma.verificationToken.delete({
+      where: {
+        id: verification.id,
+      },
+    }),
+  ]);
 };
 
-export default {
-
-    create,
-
-    findByToken,
-
-    findValidToken,
-
-    deleteById,
-
-    deleteByUserId,
-
-    verifyUser,
-
+export {
+  create,
+  findByToken,
+  findValidToken,
+  deleteById,
+  deleteByUserId,
+  verifyUser,
 };

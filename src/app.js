@@ -5,7 +5,7 @@ import compression from "compression";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 
-import errorHandler from "./middlewares/error.middleware.js";
+import {errorHandler} from "./middlewares/error.middleware.js";
 
 import routes from "./routes/index.js";
 

@@ -5,4 +5,6 @@ const asyncHandler = (handler) => {
     };
 };
 
-export default asyncHandler;
+export {
+    asyncHandler
+};
