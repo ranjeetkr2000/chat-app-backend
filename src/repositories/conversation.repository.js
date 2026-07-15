@@ -80,110 +80,88 @@ const findByUserId = async (userId) => {
   });
 };
 
-const searchConversations = async (
-    query,
-    currentUserId,
-) => {
+const searchConversations = async (query, currentUserId) => {
+  const [groups, chatsRaw, users] = await Promise.all([
+    prisma.conversation.findMany({
+      where: {
+        isGroup: true,
 
-    const [groups, chatsRaw, users] =
-        await Promise.all([
+        groupName: {
+          contains: query,
+          mode: "insensitive",
+        },
 
-            prisma.conversation.findMany({
+        participants: {
+          some: {
+            userId: currentUserId,
+          },
+        },
+      },
 
-                where: {
+      select: {
+        id: true,
+        groupName: true,
+      },
 
-                    isGroup: true,
+      take: 10,
+    }),
 
-                    groupName: {
+    prisma.conversation.findMany({
+      where: {
+        isGroup: false,
+
+        participants: {
+          some: {
+            userId: currentUserId,
+          },
+        },
+
+        AND: [
+          {
+            participants: {
+              some: {
+                user: {
+                  OR: [
+                    {
+                      email: {
                         contains: query,
                         mode: "insensitive",
+                      },
                     },
-
-                    participants: {
-                        some: {
-                            userId: currentUserId,
-                        },
+                    {
+                      name: {
+                        contains: query,
+                        mode: "insensitive",
+                      },
                     },
-
+                  ],
                 },
+              },
+            },
+          },
+        ],
+      },
 
-                select: {
-                    id: true,
-                    groupName: true,
-                },
+      include: {
+        participants: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                avatar: true,
+              },
+            },
+          },
+        },
+      },
 
-                take: 10,
+      take: 10,
+    }),
 
-            }),
-
-            prisma.conversation.findMany({
-
-                where: {
-
-                    isGroup: false,
-
-                    participants: {
-                        some: {
-                            userId: currentUserId,
-                        },
-                    },
-
-                    AND: [
-                        {
-                            participants: {
-                                some: {
-                                    user: {
-                                        OR: [
-                                            {
-                                                email: {
-                                                    contains: query,
-                                                    mode: "insensitive",
-                                                },
-                                            },
-                                            {
-                                                name: {
-                                                    contains: query,
-                                                    mode: "insensitive",
-                                                },
-                                            },
-                                        ],
-                                    },
-                                },
-                            },
-                        },
-                    ],
-
-                },
-
-                include: {
-
-                    participants: {
-
-                        include: {
-
-                            user: {
-
-                                select: {
-                                    id: true,
-                                    name: true,
-                                    email: true,
-                                    avatar: true,
-                                },
-
-                            },
-
-                        },
-
-                    },
-
-                },
-
-                take: 10,
-
-            }),
-
-            prisma.$queryRawUnsafe(
-                `
+    prisma.$queryRawUnsafe(
+      `
 SELECT
     u.id,
     u.email,
@@ -214,34 +192,61 @@ WHERE
 
 LIMIT 10
 `,
-                `%${query}%`,
-                currentUserId,
-            ),
+      `%${query}%`,
+      currentUserId,
+    ),
+  ]);
 
-        ]);
-
-    const chats =
-        chatsRaw.map((conversation) => {
-
-            const user =
-                conversation.participants.find(
-                    (participant) =>
-                        participant.userId !== currentUserId
-                )?.user;
-
-            return {
-                ...conversation,
-                user,
-            };
-
-        });
+  const chats = chatsRaw.map((conversation) => {
+    const user = conversation.participants.find(
+      (participant) => participant.userId !== currentUserId,
+    )?.user;
 
     return {
-        groups,
-        chats,
-        users,
+      ...conversation,
+      user,
     };
+  });
 
+  return {
+    groups,
+    chats,
+    users,
+  };
 };
 
-export { findByUserId, searchConversations };
+const touch = (conversationId) => {
+  return prisma.conversation.update({
+    where: {
+      id: conversationId,
+    },
+
+    data: {
+      updatedAt: new Date(),
+    },
+  });
+};
+
+const create = ({
+  participants = [],
+  isGroup = false,
+  groupName = null,
+  groupAvatar = null,
+}) => {
+  return prisma.conversation.create({
+    data: {
+      isGroup,
+
+      groupName,
+
+      groupAvatar,
+
+      participants: {
+        create: participants.map((userId) => ({
+          userId,
+        })),
+      },
+    },
+  });
+};
+export { findByUserId, searchConversations, touch, create };
