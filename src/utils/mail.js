@@ -1,17 +1,16 @@
+import env from "#config/env";
 import nodemailer from "nodemailer";
 
 const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT),
+    host: env.SMTP_HOST,
+    port: Number(env.SMTP_PORT),
     secure: false,
 
     auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+        user: env.SMTP_USER,
+        pass: env.SMTP_PASS,
     },
 });
-
-const APP_URL = process.env.APP_URL;
 
 export const sendVerificationEmail = async (
     email,
@@ -19,11 +18,11 @@ export const sendVerificationEmail = async (
 ) => {
 
     const verificationUrl =
-        `${APP_URL}/verify-email?token=${verificationToken}`;
+        `${env.CLIENT_URL}/verify-email?token=${verificationToken}`;
 
     await transporter.sendMail({
 
-        from: process.env.SMTP_FROM,
+        from: env.SMTP_FROM,
 
         to: email,
 
