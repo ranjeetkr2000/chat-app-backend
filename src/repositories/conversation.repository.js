@@ -62,19 +62,12 @@ const findByUserId = async (userId) => {
 
     return {
       id: conversation.id,
-
       isGroup: conversation.isGroup,
-
       groupName: conversation.groupName,
-
       groupAvatar: conversation.groupAvatar,
-
       updatedAt: conversation.updatedAt,
-
       participants: conversation.participants,
-
       otherUser,
-
       latestMessage,
     };
   });
@@ -249,4 +242,20 @@ const create = ({
     },
   });
 };
-export { findByUserId, searchConversations, touch, create };
+
+const findIdsByUserId = (userId) => {
+  return prisma.conversation.findMany({
+    where: {
+      participants: {
+        some: {
+          userId,
+        },
+      },
+    },
+
+    select: {
+      id: true,
+    },
+  });
+};
+export { findByUserId, searchConversations, touch, create, findIdsByUserId };

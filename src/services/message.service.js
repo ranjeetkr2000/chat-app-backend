@@ -1,4 +1,6 @@
 import { conversationRepository, messageRepository } from "#repositories";
+import { messagePublisher } from "#publishers";
+import { joinUsersToConversation } from "#websocket/rooms.js";
 
 const postMessage = async ({
   text,
@@ -14,9 +16,11 @@ const postMessage = async ({
     });
 
     conversationId = conversation.id;
+
+    joinUsersToConversation(conversationId, senderId, receiverId);
   }
 
-  const message = await messageRepository.create({
+  let message = await messageRepository.create({
     content: text,
     senderId,
     conversationId,
@@ -24,6 +28,13 @@ const postMessage = async ({
   });
 
   await conversationRepository.touch(conversationId);
+
+  message = {
+    ...message,
+    isSelf: message.sender.id === senderId,
+  };
+  
+  messagePublisher.publishNewMessage(conversationId, message);
 
   return message;
 };
@@ -41,7 +52,12 @@ const getMessagesLatest = async ({
     currentUserId,
   });
 
-  return messages;
+  messages.reverse();
+
+  return messages.map((message) => ({
+    ...message,
+    isSelf: message.sender.id === currentUserId,
+  }));
 };
 
 const getMessagesBefore = async ({ messageId, conversationId, limit }) => {

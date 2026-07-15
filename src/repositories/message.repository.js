@@ -5,14 +5,10 @@ const create = ({ content, senderId, conversationId, replyToId }) => {
   return prisma.message.create({
     data: {
       content,
-
       senderId,
-
       conversationId,
-
       replyToId,
     },
-
     include: {
       sender: {
         select: {
@@ -20,9 +16,7 @@ const create = ({ content, senderId, conversationId, replyToId }) => {
           name: true,
         },
       },
-
       replyTo: true,
-
       reactions: true,
     },
   });
@@ -38,15 +32,11 @@ const findLatest = async ({
     where: {
       conversationId,
     },
-
     orderBy: {
       createdAt: "desc",
     },
-
     skip: (page - 1) * limit,
-
     take: limit,
-
     include: {
       sender: {
         select: {
@@ -54,7 +44,6 @@ const findLatest = async ({
           name: true,
         },
       },
-
       replyTo: {
         select: {
           id: true,
@@ -62,18 +51,10 @@ const findLatest = async ({
           senderId: true,
         },
       },
-
       reactions: true,
     },
   });
-
-  messages.reverse();
-
-  return messages.map((message) => ({
-    ...message,
-
-    isSelf: message.sender.id === currentUserId,
-  }));
+  return messages;
 };
 
 const getCursorMessage = async (messageId, conversationId) => {
@@ -89,15 +70,11 @@ const getCursorMessage = async (messageId, conversationId) => {
   });
 
   if (!cursor) {
-    throw new NotFoundError(
-        "Message not found"
-    );
+    throw new NotFoundError("Message not found");
   }
 
   if (cursor.conversationId !== conversationId) {
-    throw new ValidationError(
-        "Invalid conversation"
-    );
+    throw new ValidationError("Invalid conversation");
   }
 
   return cursor;

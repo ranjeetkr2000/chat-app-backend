@@ -10,20 +10,16 @@
     "#*": "./src/*",
     "#services": "./src/services/index.js",
     "#services/*": "./src/services/*.js",
-    
     "#controllers": "./src/controllers/index.js",
     "#controllers/*": "./src/controllers/*.js",
-
     "#repositories": "./src/repositories/index.js",
     "#repositories/*": "./src/repositories/*.js",
-    
     "#middlewares": "./src/middlewares/index.js",
     "#middlewares/*": "./src/middlewares/*.js",
-
     "#routes": "./src/routes/index.js",
     "#routes/*": "./src/routes/*.js",
-
-
+    "#publishers": "./src/websocket/publishers/index.js",
+    "#publishers/*": "./src/websocket/publishers/*.js",
     "#config/*": "./src/config/*.js",
     "#constants/*": "./src/constants/*.js",
     "#schemas/*": "./src/schemas/*.js",
@@ -63,6 +59,7 @@
     "morgan": "^1.11.0",
     "nodemailer": "^9.0.3",
     "pg": "^8.22.0",
+    "socket.io": "^4.8.3",
     "zod": "^4.4.3"
   },
   "devDependencies": {
