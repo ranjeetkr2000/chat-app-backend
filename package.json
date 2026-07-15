@@ -6,6 +6,29 @@
   "author": "",
   "type": "module",
   "main": "src/server.js",
+  "imports": {
+    "#*": "./src/*",
+    "#services": "./src/services/index.js",
+    "#services/*": "./src/services/*.js",
+    
+    "#controllers": "./src/controllers/index.js",
+    "#controllers/*": "./src/controllers/*.js",
+
+    "#repositories": "./src/repositories/index.js",
+    "#repositories/*": "./src/repositories/*.js",
+    
+    "#middlewares": "./src/middlewares/index.js",
+    "#middlewares/*": "./src/middlewares/*.js",
+
+    "#routes": "./src/routes/index.js",
+    "#routes/*": "./src/routes/*.js",
+
+
+    "#config/*": "./src/config/*.js",
+    "#constants/*": "./src/constants/*.js",
+    "#schemas/*": "./src/schemas/*.js",
+    "#utils/*": "./src/utils/*.js"
+  },
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
