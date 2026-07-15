@@ -12,11 +12,14 @@ import {
 
 import {
     postMessageSchema,
+    getMessagesLatestSchema,
+    getMessagesCursorSchema,
+    conversationIdSchema,
 } from "#schemas/message.schema";
 
 const router = express.Router();
 
-router.use(authMiddleware.withAuth);
+router.use(authMiddleware.authenticate);
 
 router.post(
     "/",

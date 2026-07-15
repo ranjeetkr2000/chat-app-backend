@@ -35,5 +35,5 @@ export const searchUserSchema = z.object({
 });
 
 export const getUserSchema = z.object({
-  id: z.uuid("Invalid user id"),
+  id: z.cuid2("Invalid user id"),
 });

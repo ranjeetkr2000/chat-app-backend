@@ -1,4 +1,4 @@
-import { AppError } from "../utils/errors.js";
+import { AppError } from "#utils/errors";
 
 const errorHandler = (err, req, res, next) => {
     if (err instanceof AppError) {

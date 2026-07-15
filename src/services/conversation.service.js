@@ -3,9 +3,7 @@ import { conversationRepository } from "#repositories";
 const getConversationsByUser = async (userId) => {
   const conversations = await conversationRepository.findByUserId(userId);
 
-  return {
-    conversations,
-  };
+  return conversations;
 };
 
 const searchConversations = async (query, currentUserId) => {

@@ -1,13 +1,17 @@
-const validate = (schema, source = "body") => {
+import { ValidationError } from "#utils/errors";
+
+const validate = (schema, location = "body") => {
     return (req, res, next) => {
         try {
-            const result = schema.parse(req[source]);
+            const parsed = schema.parse(req[location]);
 
-            req[source] = result;
+            req.validated ??= {};
+            req.validated[location] = parsed;
 
             next();
         } catch (err) {
-            next(err);
+            const error = new ValidationError(err);
+            next(error);
         }
     };
 };

@@ -41,9 +41,7 @@ const getMessagesLatest = async ({
     currentUserId,
   });
 
-  return {
-    messages,
-  };
+  return messages;
 };
 
 const getMessagesBefore = async ({ messageId, conversationId, limit }) => {
