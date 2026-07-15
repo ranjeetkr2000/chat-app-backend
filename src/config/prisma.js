@@ -1,10 +1,9 @@
 import pg from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.ts';
-
+import env from './env.js';
 // 1. Grab your database URL from the environment
-const connectionString = process.env.DATABASE_URL;
-
+const connectionString = env.DATABASE_URL;
 // 2. Initialize a native PostgreSQL connection pool
 const pool = new pg.Pool({ connectionString });
 

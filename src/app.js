@@ -9,6 +9,8 @@ import {errorHandler} from "./middlewares/error.middleware.js";
 
 import routes from "./routes/index.js";
 
+import env from "./config/env.js";
+
 const app = express();
 
 // Security
@@ -17,7 +19,7 @@ app.use(helmet());
 // CORS
 app.use(
     cors({
-        origin: process.env.CLIENT_URL,
+        origin: env.CLIENT_URL,
         credentials: true,
     })
 );

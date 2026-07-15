@@ -1,13 +1,18 @@
 import prisma from "../config/prisma.js";
-import {
-  USER_SAFE_SELECT,
-  USER_WITH_PASSWORD_SELECT,
-} from "../constants/prisma-selects.js";
+
+import { USER_SAFE_SELECT, USER_WITH_PASSWORD_SELECT } from "../constants/prisma-selects.js";
 
 const findById = (id) => {
   return prisma.user.findUnique({
     where: { id },
     select: USER_SAFE_SELECT,
+  });
+};
+
+const findByIdWithPassword = (id) => {
+  return prisma.user.findUnique({
+    where: { id },
+    select: USER_WITH_PASSWORD_SELECT,
   });
 };
 
@@ -45,23 +50,8 @@ const deleteById = (id) => {
   });
 };
 
-const updateOnlineStatus = (id, isOnline = true) => {
-  return prisma.user.update({
-    where: { id },
-
-    data: {
-      isOnline,
-      ...(isOnline === false && {
-        lastSeen: new Date(),
-      }),
-    },
-
-    select: USER_SAFE_SELECT,
-  });
-};
-
 const searchByEmail = (email, currentUserId) => {
-  return prisma.user.findUnique({
+  return prisma.user.findFirst({
     where: {
       email: email.toLowerCase(),
       NOT: {
@@ -81,13 +71,18 @@ const searchByEmail = (email, currentUserId) => {
   });
 };
 
-const updatePassword = (id, hashedPassword) => {
+const updateOnlineStatus = (id, isOnline) => {
   return prisma.user.update({
     where: { id },
 
     data: {
-      password: hashedPassword,
+      isOnline,
+      ...(isOnline === false && {
+        lastSeen: new Date(),
+      }),
     },
+
+    select: USER_SAFE_SELECT,
   });
 };
 
@@ -105,12 +100,12 @@ const verifyEmail = (id) => {
 
 export {
   findById,
+  findByIdWithPassword,
   findByEmail,
   create,
   update,
   deleteById,
-  updateOnlineStatus,
   searchByEmail,
-  updatePassword,
+  updateOnlineStatus,
   verifyEmail,
 };

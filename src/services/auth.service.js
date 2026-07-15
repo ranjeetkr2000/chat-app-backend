@@ -37,13 +37,13 @@ const login = async ({ email, password }) => {
   await userRepository.updateOnlineStatus(user.id);
 
   const { password: _, ...safeUser } = user;
-
+  const token = signToken({
+    id: safeUser.id,
+    email: safeUser.email,
+  });
   return {
     user: safeUser,
-    token: signToken({
-      id: safeUser.id,
-      email: safeUser.email,
-    }),
+    token
   };
 };
 

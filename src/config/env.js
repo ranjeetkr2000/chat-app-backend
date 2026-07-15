@@ -1,3 +1,4 @@
+import "dotenv/config";
 const env = {
     PORT: process.env.PORT || 5000,
 
@@ -8,6 +9,8 @@ const env = {
     APP_URL: process.env.APP_URL,
 
     NODE_ENV: process.env.NODE_ENV,
+
+    CLIENT_URL: process.env.CLIENT_URL,
 };
 
 export default env;
