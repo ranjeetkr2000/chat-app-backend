@@ -102,7 +102,6 @@ const searchConversations = async (query, currentUserId) => {
     prisma.conversation.findMany({
       where: {
         isGroup: false,
-
         participants: {
           some: {
             userId: currentUserId,
@@ -197,6 +196,7 @@ LIMIT 10
 
     return {
       ...conversation,
+      name: user.name,
       user,
     };
   });

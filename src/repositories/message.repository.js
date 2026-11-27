@@ -113,15 +113,7 @@ const findBefore = async ({ messageId, conversationId, limit = 50 }) => {
     },
   });
 
-  messages.reverse();
-
-  return {
-    messages,
-    pagination: {
-      hasMore: messages.length === limit,
-      olderCursor: messages.length ? messages[0].id : null,
-    },
-  };
+  return messages;
 };
 
 const findAfter = async ({ messageId, conversationId, limit = 50 }) => {
@@ -157,13 +149,26 @@ const findAfter = async ({ messageId, conversationId, limit = 50 }) => {
     },
   });
 
-  return {
-    messages,
-    pagination: {
-      hasMore: messages.length === limit,
-      newerCursor: messages.length ? messages[messages.length - 1].id : null,
-    },
-  };
+  return messages;
 };
 
-export { create, findLatest, findAfter, findBefore };
+async function updateLastReadMessage(
+  conversationId,
+  userId,
+  lastReadMessageId,
+) {
+  return prisma.participant.update({
+    where: {
+      userId_conversationId: {
+        userId,
+        conversationId,
+      },
+    },
+    data: {
+      lastReadMessageId,
+      lastReadAt: new Date(),
+    },
+  });
+}
+
+export { create, findLatest, findAfter, findBefore, updateLastReadMessage };

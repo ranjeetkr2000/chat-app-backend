@@ -28,11 +28,6 @@ const postMessage = async ({
   });
 
   await conversationRepository.touch(conversationId);
-
-  message = {
-    ...message,
-    isSelf: message.sender.id === senderId,
-  };
   
   messagePublisher.publishNewMessage(conversationId, message);
 
@@ -52,27 +47,39 @@ const getMessagesLatest = async ({
     currentUserId,
   });
 
-  messages.reverse();
-
-  return messages.map((message) => ({
-    ...message,
-    isSelf: message.sender.id === currentUserId,
-  }));
+  return {
+    hasMore: messages.length === limit,
+    messages
+  };
 };
 
 const getMessagesBefore = async ({ messageId, conversationId, limit }) => {
-  return await messageRepository.findBefore({
+  const messages = await messageRepository.findBefore({
     messageId,
     conversationId,
     limit,
   });
+  return {
+    messages,
+    pagination: {
+      hasMore: messages.length === limit,
+      olderCursor: messages.length ? messages[0].id : null,
+    },
+  }
 };
 
 const getMessagesAfter = async ({ messageId, conversationId, limit }) => {
-  return await messageRepository.findAfter({
+  const messages = await messageRepository.findAfter({
     messageId,
     conversationId,
     limit,
   });
+  return {
+    messages,
+    pagination: {
+      hasMore: messages.length === limit,
+      newerCursor: messages.length ? messages.at(-1).id : null,
+    },
+  }
 };
 export { postMessage, getMessagesLatest, getMessagesBefore, getMessagesAfter };

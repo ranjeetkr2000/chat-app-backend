@@ -10,11 +10,12 @@ model Message {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  sender       User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
-  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  replyTo      Message?     @relation("Replies", fields: [replyToId], references: [id])
-  replies      Message[]    @relation("Replies")
-  reactions    Reaction[]
+  sender             User          @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  conversation       Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  replyTo            Message?      @relation("Replies", fields: [replyToId], references: [id])
+  replies            Message[]     @relation("Replies")
+  reactions          Reaction[]
+  readByParticipants Participant[] @relation("ParticipantLastReadMessage")
 }
 
 enum MessageStatus {
